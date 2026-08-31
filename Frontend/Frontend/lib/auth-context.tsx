@@ -9,7 +9,7 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, name: string) => Promise<void>;
+  register: (data: {name:string;email:string;mobile:string;password:string;address:string}) => Promise<void>;
   logout: () => void;
 }
 
@@ -23,21 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Load auth state from localStorage on mount
   useEffect(() => {
     const savedToken = localStorage.getItem('auth_token');
-    const savedUser = localStorage.getItem('auth_user');
-    
-    if (savedToken && savedUser) {
-      try {
-        const parsedUser = JSON.parse(savedUser);
-        setUser(parsedUser);
-        setToken(savedToken);
-      } catch (error) {
-        console.error('Failed to restore auth state:', error);
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
-      }
-    }
-    
-    setIsLoading(false);
+    if(savedToken){authAPI.me().then(({user})=>{setUser(user);setToken(savedToken)}).catch(()=>localStorage.removeItem('auth_token')).finally(()=>setIsLoading(false));}else setIsLoading(false);
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -53,14 +39,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const register = async (email: string, password: string, name: string) => {
+  const register = async (data: {name:string;email:string;mobile:string;password:string;address:string}) => {
     setIsLoading(true);
     try {
-      const { user, token } = await authAPI.register(email, password, name);
-      setUser(user);
-      setToken(token);
-      localStorage.setItem('auth_token', token);
-      localStorage.setItem('auth_user', JSON.stringify(user));
+      await authAPI.register(data);
     } finally {
       setIsLoading(false);
     }

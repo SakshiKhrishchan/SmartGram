@@ -1,19 +1,8 @@
-const express = require('express')
-const dotenv = require('dotenv')
-const cors = require('cors')
-const connectDB = require('./config/db')
-
-dotenv.config()
-connectDB()
-
-const app = express()
-app.use(cors())
-app.use(express.json())
-
-app.use('/api/auth', require('./routes/authRoutes'))
-app.use('/api/complaints', require('./routes/complaintRoutes'))
-app.use('/api/taxes', require('./routes/taxRoutes'))
-app.use('/api/notices', require('./routes/noticeRoutes'))
-app.use('/api/support', require('./routes/supportRoutes'))
-
-app.listen(5000, () => console.log("Server running"))
+const express=require('express');const dotenv=require('dotenv');const path=require('path');const cors=require('cors');const connectDB=require('./config/db');
+dotenv.config({path:path.join(__dirname,'.env')});const app=express();app.use(cors({origin:process.env.CLIENT_URL||'http://localhost:3000'}));app.use(express.json({limit:'1mb'}));
+app.disable('x-powered-by');app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');next()});
+const attempts=new Map();app.use('/api/auth',(req,res,next)=>{const key=req.ip;const now=Date.now();const bucket=attempts.get(key)||{count:0,start:now};if(now-bucket.start>15*60*1000){bucket.count=0;bucket.start=now}bucket.count++;attempts.set(key,bucket);if(bucket.count>20)return res.status(429).json({success:false,message:'Too many authentication requests. Try again later.'});next()});
+app.get('/api/health',(req,res)=>res.json({success:true,message:'SmartGram API is running'}));
+app.use('/api/auth',require('./routes/authRoutes'));app.use('/api/properties',require('./routes/propertyRoutes'));app.use('/api/payments',require('./routes/paymentRoutes'));app.use('/api/receipts',require('./routes/receiptRoutes'));app.use('/api/complaints',require('./routes/complaintRoutes'));app.use('/api/taxes',require('./routes/taxRoutes'));app.use('/api/notices',require('./routes/noticeRoutes'));app.use('/api/support',require('./routes/supportRoutes'));app.use('/api/admin',require('./routes/adminRoutes'));
+app.use((req,res)=>res.status(404).json({success:false,message:'API endpoint not found'}));app.use((err,req,res,next)=>{console.error(err.message);res.status(err.status||500).json({success:false,message:err.name==='ValidationError'?'Invalid data provided':'Server error. Please try again.'})});
+const port=Number(process.env.PORT)||5000;connectDB().then(()=>app.listen(port,()=>console.log(`SmartGram API listening on ${port}`))).catch(e=>{console.error(`Database connection failed: ${e.message}`);process.exit(1)});

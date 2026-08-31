@@ -1,19 +1,5 @@
-const express = require('express')
-const router = express.Router()
-const Complaint = require('../models/Complaint')
-const { protect } = require('../middleware/authMiddleware')
-
-router.post('/', protect, async (req, res) => {
-  const complaint = await Complaint.create({
-    ...req.body,
-    userId: req.user.id
-  })
-  res.json(complaint)
-})
-
-router.get('/', protect, async (req, res) => {
-  const complaints = await Complaint.find({ userId: req.user.id })
-  res.json(complaints)
-})
-
-module.exports = router
+const router=require('express').Router();const Complaint=require('../models/Complaint');const {protect,adminOnly}=require('../middleware/authMiddleware');
+router.post('/',protect,async(req,res,next)=>{try{const {category,subject,description,location,priority}=req.body;if(!category||!subject||!description)return res.status(400).json({success:false,message:'Category, subject and description are required'});const complaint=await Complaint.create({complaintId:`CMP-${new Date().getFullYear()}-${String(await Complaint.countDocuments()+1).padStart(4,'0')}`,userId:req.user._id,category,subject,description,location,priority});res.status(201).json({success:true,data:{complaint}})}catch(e){next(e)}});
+router.get('/my',protect,async(req,res,next)=>{try{res.json({success:true,data:{complaints:await Complaint.find({userId:req.user._id}).sort('-createdAt')}})}catch(e){next(e)}});
+router.get('/:id',protect,async(req,res,next)=>{try{const c=await Complaint.findById(req.params.id);if(!c||(req.user.role!=='ADMIN'&&!c.userId.equals(req.user._id)))return res.status(404).json({success:false,message:'Complaint not found'});res.json({success:true,data:{complaint:c}})}catch(e){next(e)}});
+router.put('/:id',protect,adminOnly,async(req,res,next)=>{try{const c=await Complaint.findByIdAndUpdate(req.params.id,{status:req.body.status,response:req.body.response},{new:true,runValidators:true});if(!c)return res.status(404).json({success:false,message:'Complaint not found'});res.json({success:true,data:{complaint:c}})}catch(e){next(e)}});module.exports=router;

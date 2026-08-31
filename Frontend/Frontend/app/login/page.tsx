@@ -65,8 +65,8 @@ export default function LoginPage() {
         {/* Demo Credentials Notice */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
           <p className="text-sm text-blue-900 font-medium mb-2">Demo Credentials:</p>
-          <p className="text-sm text-blue-800">Email: <code className="bg-blue-100 px-2 py-1 rounded">citizen@example.com</code></p>
-          <p className="text-sm text-blue-800">Password: <code className="bg-blue-100 px-2 py-1 rounded">password123</code></p>
+          <p className="text-sm text-blue-800">Admin: <code className="bg-blue-100 px-2 py-1 rounded">admin@smartgram.local / Admin@12345</code></p>
+          <p className="text-sm text-blue-800 mt-2">Citizen: <code className="bg-blue-100 px-2 py-1 rounded">asha.patil@example.com / Citizen@123</code></p>
         </div>
 
         {/* Login Form */}

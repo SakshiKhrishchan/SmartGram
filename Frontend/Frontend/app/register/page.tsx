@@ -13,7 +13,9 @@ import { Eye, EyeOff } from 'lucide-react';
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  mobile: z.string().regex(/^\d{10}$/, 'Enter a valid 10-digit mobile number'),
+  address: z.string().min(5, 'Address is required'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
   confirmPassword: z.string(),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -46,9 +48,9 @@ export default function RegisterPage() {
   const onSubmit = async (data: RegisterFormData) => {
     setIsLoading(true);
     try {
-      await registerUser(data.email, data.password, data.name);
-      toast.success('Registration successful');
-      router.push('/dashboard');
+      await registerUser({name:data.name,email:data.email,mobile:data.mobile,address:data.address,password:data.password});
+      toast.success('Registration successful. Please log in.');
+      router.push('/login');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Registration failed');
     } finally {
@@ -97,8 +99,11 @@ export default function RegisterPage() {
               placeholder="your@email.com"
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
-            {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
+          {errors.email && <p className="text-red-600 text-sm mt-1">{errors.email.message}</p>}
           </div>
+
+          <div className="mb-5"><label className="block text-sm font-medium text-slate-700 mb-2">Mobile Number</label><input {...register('mobile')} inputMode="numeric" placeholder="9876543210" className="w-full px-4 py-2 border border-slate-300 rounded-lg"/>{errors.mobile && <p className="text-red-600 text-sm mt-1">{errors.mobile.message}</p>}</div>
+          <div className="mb-5"><label className="block text-sm font-medium text-slate-700 mb-2">Address</label><textarea {...register('address')} placeholder="Your Wakare address" className="w-full px-4 py-2 border border-slate-300 rounded-lg"/>{errors.address && <p className="text-red-600 text-sm mt-1">{errors.address.message}</p>}</div>
 
           {/* Password */}
           <div className="mb-5">

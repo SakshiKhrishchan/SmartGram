@@ -1,9 +1,2 @@
-const mongoose = require('mongoose')
-
-const noticeSchema = new mongoose.Schema({
-  title: String,
-  content: String,
-  date: { type: Date, default: Date.now }
-})
-
-module.exports = mongoose.model('Notice', noticeSchema)
+const mongoose = require('mongoose');
+module.exports = mongoose.model('Notice', new mongoose.Schema({ title: { type: String, required: true }, description: { type: String, required: true }, category: { type: String, default: 'Gram Panchayat' }, important: { type: Boolean, default: false }, published: { type: Boolean, default: true }, attachmentUrl: String, publishedAt: { type: Date, default: Date.now } }, { timestamps: true }));

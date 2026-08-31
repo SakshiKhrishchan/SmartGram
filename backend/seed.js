@@ -1,12 +1,2 @@
-const mongoose = require('mongoose')
-const Village = require('./models/Village')
-require('dotenv').config()
-
-mongoose.connect(process.env.MONGO_URI).then(async () => {
-  await Village.create({
-    sarpanch: "Patil",
-    population: 3000
-  })
-  console.log("Seeded")
-  process.exit()
-})
+const path=require('path');require('dotenv').config({path:path.join(__dirname,'.env')}); const connectDB=require('./config/db');const bcrypt=require('bcryptjs');const User=require('./models/User');const Property=require('./models/Property');const Notice=require('./models/Notice');const Complaint=require('./models/Complaint');
+async function seed(){await connectDB();await Promise.all([User.deleteMany({}),Property.deleteMany({}),Notice.deleteMany({}),Complaint.deleteMany({})]);const password=await bcrypt.hash(process.env.DEMO_ADMIN_PASSWORD||'Admin@12345',12);const admin=await User.create({name:'Wakare Gramsevak',email:process.env.DEMO_ADMIN_EMAIL||'admin@smartgram.local',password,mobile:'9876543210',address:'Wakare Gram Panchayat Office',role:'ADMIN'});const citizens=await User.insertMany([{name:'Asha Patil',email:'asha.patil@example.com',password:await bcrypt.hash('Citizen@123',12),mobile:'9876543211',address:'Ward 1, Wakare',role:'CITIZEN'},{name:'Ramesh Jadhav',email:'ramesh.jadhav@example.com',password:await bcrypt.hash('Citizen@123',12),mobile:'9876543212',address:'Ward 3, Wakare',role:'CITIZEN'}]);await Property.insertMany([{propertyId:'WKR-001',ownerId:citizens[0]._id,ownerName:citizens[0].name,address:citizens[0].address,propertyType:'Residential',area:850,assessmentNumber:'WAK-2026-101',houseTax:1800,waterTax:600},{propertyId:'WKR-002',ownerId:citizens[1]._id,ownerName:citizens[1].name,address:citizens[1].address,propertyType:'Residential',area:1100,assessmentNumber:'WAK-2026-102',houseTax:2400,waterTax:700}]);await Notice.insertMany([{title:'Gram Sabha meeting – 15 September',description:'All Wakare residents are invited to the Gram Sabha at the Panchayat office at 11:00 AM.',category:'Meeting',important:true},{title:'Water supply maintenance',description:'Water supply may be interrupted on Sunday morning while the main line is serviced.',category:'Water'}]);await Complaint.create({complaintId:'CMP-2026-0001',userId:citizens[0]._id,category:'Street Light',subject:'Street light near Ward 1 is not working',description:'The light has been off for three nights.',location:'Ward 1 main road',priority:'MEDIUM'});console.log(`Seeded ${admin.email}; citizen: asha.patil@example.com / Citizen@123`);process.exit(0)}seed().catch(e=>{console.error(e.message);process.exit(1)});

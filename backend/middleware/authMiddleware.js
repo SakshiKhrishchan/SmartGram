@@ -1,17 +1,3 @@
-const jwt = require('jsonwebtoken')
-
-exports.protect = (req, res, next) => {
-  const token = req.headers.authorization?.split(" ")[1]
-  if (!token) return res.status(401).json({ msg: "No token" })
-
-  const decoded = jwt.verify(token, process.env.JWT_SECRET)
-  req.user = decoded
-  next()
-}
-
-exports.adminOnly = (req, res, next) => {
-  if (req.user.role !== 'admin') {
-    return res.status(403).json({ msg: "Admin only" })
-  }
-  next()
-}
+const jwt = require('jsonwebtoken'); const User = require('../models/User');
+exports.protect = async (req, res, next) => { try { const token = req.headers.authorization?.replace(/^Bearer\s+/i, ''); if (!token) return res.status(401).json({ success:false, message:'Authentication required' }); const decoded=jwt.verify(token, process.env.JWT_SECRET); const user=await User.findById(decoded.id); if (!user || !user.active) return res.status(401).json({success:false,message:'Session is no longer valid'}); req.user=user; next(); } catch { res.status(401).json({success:false,message:'Invalid or expired session'}); } };
+exports.adminOnly = (req,res,next) => req.user.role === 'ADMIN' ? next() : res.status(403).json({success:false,message:'Administrator access required'});

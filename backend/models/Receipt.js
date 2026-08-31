@@ -1,10 +1,2 @@
-const mongoose = require('mongoose')
-
-const receiptSchema = new mongoose.Schema({
-  userId: mongoose.Schema.Types.ObjectId,
-  taxId: mongoose.Schema.Types.ObjectId,
-  amount: Number,
-  date: { type: Date, default: Date.now }
-})
-
-module.exports = mongoose.model('Receipt', receiptSchema)
+const mongoose = require('mongoose');
+module.exports = mongoose.model('Receipt', new mongoose.Schema({ receiptNumber: { type: String, required: true, unique: true }, paymentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Payment', required: true, unique: true }, userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, propertyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Property', required: true } }, { timestamps: true }));
