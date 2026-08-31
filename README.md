@@ -1,21 +1,25 @@
-# SmartGram – Wakare Digital Grampanchayat Portal
+# 🌱 SmartGram – Wakare Digital Grampanchayat Portal
 
-SmartGram is a Next.js and Express/MongoDB portal for Wakare citizen services. It includes registration, JWT login, role-based administration, property records, house/water tax, clearly labelled demo payments, receipts, complaints, notices, and support requests.
+SmartGram is a **digital Grampanchayat portal for Wakare village** that provides citizens with online access to essential village services.
 
-## Setup
+## ✨ Features
 
-1. Copy `backend/.env.example` to `backend/.env`, then set `MONGO_URI` and a strong `JWT_SECRET`.
-2. Install root dependencies: `npm install`.
-3. Install frontend dependencies: `cd Frontend/Frontend && npm install`.
-4. Seed realistic demo data: from the project root run `npm run seed`.
-5. Start the API: `npm run dev` (port 5000).
-6. Start the UI in another terminal: `cd Frontend/Frontend && npm run dev` (port 3000).
+- 🏠 Property information and management
+- 💰 Property and water tax services
+- 📝 Online complaint registration and tracking
+- 📢 Grampanchayat notices and announcements
+- 🧾 Digital payment receipts
+- 📞 Grampanchayat support and contact services
+- 🌐 English and Marathi language support
+- 🔐 Secure citizen and admin authentication
 
-Set `NEXT_PUBLIC_API_URL=http://localhost:5000/api` in `Frontend/Frontend/.env.local` if using a non-default backend address.
+## 🛠️ Tech Stack
 
-## Demo accounts
+- **Frontend:** Next.js, React, TypeScript
+- **Backend:** Node.js, Express.js
+- **Database:** MongoDB
+- **Authentication:** JWT
 
-- Admin: `admin@smartgram.local` / `Admin@12345`
-- Citizen: `asha.patil@example.com` / `Citizen@123`
+## 🎯 Objective
 
-The payment flow is deliberately a **demo** transaction (`PAYMENT_MODE=demo`): it creates a real payment and receipt record in MongoDB but transfers no money. Replace it with Razorpay verification only after adding valid gateway credentials.
+To provide a simple and accessible digital platform that connects **Wakare village citizens with Grampanchayat services online**.
